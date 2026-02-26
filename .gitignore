@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Puppeteer downloaded browser binaries
+.local-chromium/
+.cache/
+
+# OS
+.DS_Store
+.DS_Store?
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+*.swo
+
+# Environment / secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# Claude Code local settings
+.claude/
+
+# Logs
+*.log
+npm-debug.log*
+lerna-debug.log*
+
+# Temp files (server writes to OS temp dir, but guard here too)
+*.tmp
+convert-pdf-*/

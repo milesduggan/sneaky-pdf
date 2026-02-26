@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConvertPDF</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  header span { font-size: 12px; color: rgba(255,255,255,0.4); margin-left: 4px; }
+
+  .container { max-width: 640px; margin: 32px auto; padding: 0 20px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; margin-bottom: 0; }
+  .tab {
+    flex: 1; padding: 12px; text-align: center; font-size: 13px; font-weight: 600;
+    cursor: pointer; background: #e8e8e8; color: #666; border: none;
+    transition: all 0.15s;
+  }
+  .tab:first-child { border-radius: 8px 0 0 0; }
+  .tab:last-child { border-radius: 0 8px 0 0; }
+  .tab.active { background: #fff; color: #1a1a1a; }
+
+  /* Input areas */
+  .input-panel {
+    background: #fff; border-radius: 0 0 8px 8px; padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+
+  .drop-zone {
+    border: 2px dashed #ccc; border-radius: 8px; padding: 48px 24px;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    color: #888; font-size: 14px;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: #1a1a1a; background: #fafafa; color: #1a1a1a;
+  }
+  .drop-zone .icon { font-size: 32px; margin-bottom: 8px; display: block; }
+  .drop-zone .file-name {
+    margin-top: 12px; font-weight: 600; color: #1a1a1a; font-size: 14px;
+  }
+
+  .paste-area {
+    width: 100%; min-height: 200px; border: 1px solid #ddd; border-radius: 8px;
+    padding: 14px; font-family: "SF Mono", "Fira Code", Consolas, monospace;
+    font-size: 13px; resize: vertical; outline: none; line-height: 1.6;
+  }
+  .paste-area:focus { border-color: #1a1a1a; }
+  .paste-area::placeholder { color: #bbb; }
+
+  .hidden { display: none !important; }
+
+  /* Type detection */
+  .type-row {
+    display: flex; align-items: center; gap: 10px; margin-top: 16px;
+    font-size: 13px; color: #666;
+  }
+  .type-badge {
+    display: inline-block; padding: 3px 10px; border-radius: 4px;
+    font-weight: 600; font-size: 12px; text-transform: uppercase;
+    background: #e8f5e9; color: #2e7d32;
+  }
+  .type-badge.low { background: #fff3e0; color: #e65100; }
+  .type-select {
+    padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px;
+    font-size: 12px; background: #fff; cursor: pointer;
+  }
+
+  /* Settings */
+  .settings {
+    background: #fff; border-radius: 8px; padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px;
+  }
+  .settings h3 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #999; margin-bottom: 16px;
+  }
+  .setting-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    font-size: 13px;
+  }
+  .setting-row:last-child { margin-bottom: 0; }
+  .setting-row label { width: 90px; font-weight: 500; color: #555; flex-shrink: 0; }
+  .setting-row input[type="range"] { flex: 1; }
+  .setting-row input[type="number"] {
+    width: 80px; padding: 4px 8px; border: 1px solid #ddd; border-radius: 4px;
+    font-size: 13px;
+  }
+  .setting-row .val { font-size: 12px; color: #888; width: 40px; text-align: right; }
+
+  .mode-group { display: flex; gap: 16px; }
+  .mode-group label { width: auto; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+
+  /* Convert button */
+  .convert-btn {
+    width: 100%; padding: 14px; border: none; border-radius: 8px;
+    background: #1a1a1a; color: #fff; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; margin-bottom: 20px;
+  }
+  .convert-btn:hover { background: #333; }
+  .convert-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Status */
+  .status { margin-bottom: 20px; }
+
+  .progress-bar {
+    height: 4px; background: #e8e8e8; border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: #1a1a1a; border-radius: 2px;
+    transition: width 0.3s; width: 0%;
+  }
+  .progress-text {
+    font-size: 12px; color: #888; margin-top: 6px; text-align: center;
+  }
+
+  /* Download link */
+  .download-link {
+    display: block; text-align: center; padding: 14px;
+    background: #e8f5e9; color: #2e7d32; border-radius: 8px;
+    font-weight: 600; font-size: 14px; text-decoration: none;
+    transition: background 0.15s;
+  }
+  .download-link:hover { background: #c8e6c9; }
+
+  /* Error panel */
+  .error-panel {
+    background: #fff5f5; border: 1px solid #fed7d7; border-radius: 8px;
+    padding: 20px; margin-bottom: 20px;
+  }
+  .error-panel .err-stage {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #c53030; margin-bottom: 8px;
+  }
+  .error-panel .err-msg { font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+  .error-panel .err-diag { font-size: 13px; color: #666; margin-bottom: 12px; }
+  .error-panel .err-details {
+    font-size: 12px; color: #888; background: #fff; padding: 8px 12px;
+    border-radius: 4px; font-family: monospace; margin-bottom: 12px;
+    max-height: 100px; overflow: auto; white-space: pre-wrap; display: none;
+  }
+  .error-panel .err-details.open { display: block; }
+  .err-toggle {
+    font-size: 12px; color: #888; cursor: pointer; margin-bottom: 12px;
+    user-select: none;
+  }
+  .err-actions { display: flex; gap: 8px; }
+  .err-actions button {
+    padding: 8px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: 1px solid #ddd; background: #fff; color: #1a1a1a;
+    transition: all 0.15s;
+  }
+  .err-actions button:hover { background: #f5f5f5; }
+  .err-actions button.primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .err-actions button.primary:hover { background: #333; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ConvertPDF</h1>
+  <span>v1.0</span>
+</header>
+
+<div class="container">
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="file" onclick="switchTab('file')">Drop File</button>
+    <button class="tab" data-tab="paste" onclick="switchTab('paste')">Paste Code</button>
+  </div>
+
+  <!-- Input panel -->
+  <div class="input-panel">
+    <!-- File drop zone -->
+    <div id="file-panel">
+      <div class="drop-zone" id="drop-zone" onclick="fileInput.click()">
+        <span class="icon">+</span>
+        <div>Drag & drop any file here, or click to browse</div>
+        <div>.html .jsx .md .svg .json .csv .py .ts .js .sql .sh .yml .txt + more</div>
+      </div>
+      <input type="file" id="file-input" class="hidden"
+             accept=".html,.htm,.jsx,.tsx,.md,.markdown,.svg,.json,.csv,.txt,.py,.js,.ts,.sql,.sh,.bash,.yml,.yaml,.toml,.rs,.go,.java,.c,.h,.cpp,.hpp,.cs,.rb,.php,.r,.kt,.swift">
+    </div>
+
+    <!-- Paste area -->
+    <div id="paste-panel" class="hidden">
+      <textarea class="paste-area" id="paste-area"
+                placeholder="Paste HTML, JSX, Markdown, SVG, JSON, or CSV here..."></textarea>
+    </div>
+
+    <!-- Type detection -->
+    <div class="type-row hidden" id="type-row">
+      <span>Detected:</span>
+      <span class="type-badge" id="type-badge">HTML</span>
+      <select class="type-select" id="type-override">
+        <option value="">auto</option>
+        <option value="html">HTML</option>
+        <option value="jsx">JSX</option>
+        <option value="md">Markdown</option>
+        <option value="svg">SVG</option>
+        <option value="json">JSON</option>
+        <option value="csv">CSV</option>
+        <option value="code">Code</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="settings">
+    <h3>Settings</h3>
+    <div class="setting-row">
+      <label>Font Scale</label>
+      <input type="range" id="font-scale" min="0.8" max="1.5" step="0.01" value="1.0">
+      <span class="val" id="font-scale-val">1.0x</span>
+    </div>
+    <div class="setting-row">
+      <label>Page Width</label>
+      <input type="number" id="page-width" value="1100" min="400" max="2000">
+      <span class="val">px</span>
+    </div>
+    <div class="setting-row">
+      <label>Mode</label>
+      <div class="mode-group">
+        <label><input type="radio" name="mode" value="document" checked> Document</label>
+        <label><input type="radio" name="mode" value="slides"> Slides</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Convert button -->
+  <button class="convert-btn" id="convert-btn" onclick="convert()" disabled>Convert to PDF</button>
+
+  <!-- Status -->
+  <div class="status hidden" id="status">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text">Converting...</div>
+  </div>
+
+  <!-- Error panel -->
+  <div class="error-panel hidden" id="error-panel">
+    <div class="err-stage" id="err-stage"></div>
+    <div class="err-msg" id="err-msg"></div>
+    <div class="err-diag" id="err-diag"></div>
+    <div class="err-toggle" id="err-toggle" onclick="toggleDetails()">Show details</div>
+    <div class="err-details" id="err-details"></div>
+    <div class="err-actions" id="err-actions"></div>
+  </div>
+
+  <!-- Download link -->
+  <a class="download-link hidden" id="download-link" href="#">Download PDF</a>
+</div>
+
+<script>
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+const pasteArea = document.getElementById('paste-area');
+const typeRow = document.getElementById('type-row');
+const typeBadge = document.getElementById('type-badge');
+const typeOverride = document.getElementById('type-override');
+const fontScaleSlider = document.getElementById('font-scale');
+const fontScaleVal = document.getElementById('font-scale-val');
+const convertBtn = document.getElementById('convert-btn');
+const statusDiv = document.getElementById('status');
+const progressFill = document.getElementById('progress-fill');
+const progressText = document.getElementById('progress-text');
+const errorPanel = document.getElementById('error-panel');
+const downloadLink = document.getElementById('download-link');
+
+let currentFile = null;
+let currentTab = 'file';
+let detectedType = null;
+let detectedConfidence = 0;
+
+// ── Tabs ────────────────────────────────────
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.getElementById('file-panel').classList.toggle('hidden', tab !== 'file');
+  document.getElementById('paste-panel').classList.toggle('hidden', tab !== 'paste');
+  updateReady();
+}
+
+// ── Font scale slider ───────────────────────
+
+fontScaleSlider.addEventListener('input', () => {
+  fontScaleVal.textContent = parseFloat(fontScaleSlider.value).toFixed(2) + 'x';
+});
+
+// ── Drag & drop ─────────────────────────────
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+  currentFile = file;
+  dropZone.innerHTML = `<span class="icon">+</span><div class="file-name">${escapeHtml(file.name)}</div><div style="font-size:12px;color:#888;margin-top:4px">${formatSize(file.size)}</div>`;
+  autoDetect(file.name, null);
+  updateReady();
+}
+
+// ── Paste detection ─────────────────────────
+
+let pasteTimer;
+pasteArea.addEventListener('input', () => {
+  clearTimeout(pasteTimer);
+  pasteTimer = setTimeout(() => {
+    if (pasteArea.value.trim()) {
+      autoDetect(null, pasteArea.value);
+    } else {
+      typeRow.classList.add('hidden');
+    }
+    updateReady();
+  }, 300);
+});
+
+// ── Type detection ──────────────────────────
+
+function autoDetect(filename, content) {
+  // Client-side detection (mirrors server logic)
+  if (filename) {
+    const ext = filename.split('.').pop().toLowerCase();
+    const map = { html: 'html', htm: 'html', jsx: 'jsx', tsx: 'jsx', md: 'md', markdown: 'md', svg: 'svg', json: 'json', csv: 'csv',
+                  py: 'code', js: 'code', ts: 'code', sql: 'code', sh: 'code', bash: 'code',
+                  yml: 'code', yaml: 'code', toml: 'code', txt: 'code', rs: 'code', go: 'code',
+                  java: 'code', c: 'code', h: 'code', cpp: 'code', hpp: 'code', cs: 'code',
+                  rb: 'code', php: 'code', r: 'code', kt: 'code', swift: 'code' };
+    if (map[ext]) {
+      detectedType = map[ext];
+      detectedConfidence = 1.0;
+      showType();
+      return;
+    }
+  }
+
+  if (content) {
+    const t = content.trim();
+    if (/<!DOCTYPE\s+html/i.test(t) || /^<html[\s>]/i.test(t)) { detectedType = 'html'; detectedConfidence = 0.95; }
+    else if (/^<svg[\s>]/i.test(t)) { detectedType = 'svg'; detectedConfidence = 0.95; }
+    else if (/import\s+.*from\s+["']react["']/i.test(t) || /export\s+default\s+function/i.test(t)) { detectedType = 'jsx'; detectedConfidence = 0.85; }
+    else if (/^[\[{]/.test(t)) { try { JSON.parse(t); detectedType = 'json'; detectedConfidence = 0.9; } catch { detectedType = 'html'; detectedConfidence = 0.5; } }
+    else if (/^---\n/.test(t) || /^#{1,6}\s+/.test(t)) { detectedType = 'md'; detectedConfidence = 0.8; }
+    else if (/<[a-z][\s\S]*>/i.test(t)) { detectedType = 'html'; detectedConfidence = 0.6; }
+    else { detectedType = 'md'; detectedConfidence = 0.3; }
+    showType();
+  }
+}
+
+function showType() {
+  typeRow.classList.remove('hidden');
+  typeBadge.textContent = detectedType.toUpperCase();
+  typeBadge.classList.toggle('low', detectedConfidence < 0.7);
+  typeOverride.value = '';
+}
+
+// ── Ready state ─────────────────────────────
+
+function updateReady() {
+  const hasInput = (currentTab === 'file' && currentFile) || (currentTab === 'paste' && pasteArea.value.trim());
+  convertBtn.disabled = !hasInput;
+}
+
+// ── Convert ─────────────────────────────────
+
+async function convert() {
+  errorPanel.classList.add('hidden');
+  downloadLink.classList.add('hidden');
+  statusDiv.classList.remove('hidden');
+  progressFill.style.width = '10%';
+  progressText.textContent = 'Preparing...';
+  convertBtn.disabled = true;
+
+  try {
+    const formData = new FormData();
+    const overrideType = typeOverride.value;
+
+    if (currentTab === 'file' && currentFile) {
+      formData.append('file', currentFile);
+    } else if (currentTab === 'paste') {
+      formData.append('code', pasteArea.value);
+      if (overrideType || detectedType) {
+        formData.append('type', overrideType || detectedType);
+      }
+    }
+
+    formData.append('fontScale', fontScaleSlider.value);
+    formData.append('width', document.getElementById('page-width').value);
+    formData.append('mode', document.querySelector('input[name="mode"]:checked').value);
+
+    progressFill.style.width = '30%';
+    progressText.textContent = 'Converting...';
+
+    const resp = await fetch('/convert', { method: 'POST', body: formData });
+
+    progressFill.style.width = '90%';
+
+    if (!resp.ok) {
+      const err = await resp.json();
+      showError(err.error);
+      return;
+    }
+
+    const blob = await resp.blob();
+    const detType = resp.headers.get('X-Detected-Type') || 'file';
+    const url = URL.createObjectURL(blob);
+
+    // Get filename from Content-Disposition or build one
+    let outputName = 'converted.pdf';
+    const cd = resp.headers.get('Content-Disposition');
+    if (cd) {
+      const match = cd.match(/filename="?([^";\n]+)"?/);
+      if (match) outputName = match[1];
+    }
+
+    progressFill.style.width = '100%';
+    progressText.textContent = 'Done!';
+
+    downloadLink.href = url;
+    downloadLink.download = outputName;
+    downloadLink.textContent = 'Download ' + outputName;
+    downloadLink.classList.remove('hidden');
+
+  } catch (err) {
+    showError({ stage: 'network', message: err.message || 'Network error' });
+  } finally {
+    setTimeout(() => {
+      statusDiv.classList.add('hidden');
+      convertBtn.disabled = false;
+      updateReady();
+    }, 1500);
+  }
+}
+
+// ── Error display ───────────────────────────
+
+function showError(error) {
+  statusDiv.classList.add('hidden');
+  errorPanel.classList.remove('hidden');
+
+  document.getElementById('err-stage').textContent = 'Stage: ' + (error.stage || 'unknown');
+  document.getElementById('err-msg').textContent = error.message || 'Unknown error';
+  document.getElementById('err-diag').textContent = error.diagnosis || '';
+  document.getElementById('err-diag').classList.toggle('hidden', !error.diagnosis);
+
+  const details = document.getElementById('err-details');
+  if (error.details) {
+    details.textContent = error.details;
+    document.getElementById('err-toggle').classList.remove('hidden');
+  } else {
+    document.getElementById('err-toggle').classList.add('hidden');
+  }
+  details.classList.remove('open');
+
+  // Action buttons
+  const actionsDiv = document.getElementById('err-actions');
+  actionsDiv.innerHTML = '';
+  if (error.actions) {
+    error.actions.forEach((act, i) => {
+      const btn = document.createElement('button');
+      btn.textContent = act.label;
+      if (i === 0) btn.className = 'primary';
+      btn.onclick = () => handleAction(act);
+      actionsDiv.appendChild(btn);
+    });
+  }
+
+  convertBtn.disabled = false;
+  updateReady();
+}
+
+function toggleDetails() {
+  document.getElementById('err-details').classList.toggle('open');
+  const toggle = document.getElementById('err-toggle');
+  toggle.textContent = document.getElementById('err-details').classList.contains('open') ? 'Hide details' : 'Show details';
+}
+
+function handleAction(action) {
+  errorPanel.classList.add('hidden');
+  if (action.action === 'retry') {
+    convert();
+  } else if (action.action === 'retryAsType') {
+    typeOverride.value = action.type;
+    convert();
+  }
+}
+
+// ── Helpers ─────────────────────────────────
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+</script>
+
+</body>
+</html>

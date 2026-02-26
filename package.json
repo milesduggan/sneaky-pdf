@@ -1,0 +1,17 @@
+{
+  "name": "convert-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local web app for converting files to PDF",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "csv-parse": "^5.6.0",
+    "esbuild": "^0.24.0",
+    "express": "^4.21.0",
+    "markdown-it": "^14.1.0",
+    "multer": "^1.4.5-lts.1",
+    "puppeteer": "^24.0.0"
+  }
+}

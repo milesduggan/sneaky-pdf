@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { width: 380px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 13px; color: #333; }
+.header { background: #1a1a2e; color: #fff; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+.header h1 { font-size: 15px; font-weight: 600; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+.status-dot.online { background: #4caf50; }
+.status-dot.offline { background: #f44336; }
+.tabs { display: flex; border-bottom: 2px solid #e0e0e0; }
+.tab { flex: 1; padding: 8px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 500; color: #888; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+.tab.active { color: #1a1a2e; border-bottom-color: #1a1a2e; }
+.tab-content { display: none; padding: 12px; }
+.tab-content.active { display: block; }
+textarea { width: 100%; height: 120px; border: 1px solid #ddd; border-radius: 4px; padding: 8px; font-family: 'Consolas', monospace; font-size: 12px; resize: vertical; }
+.file-pick { border: 2px dashed #ddd; border-radius: 4px; padding: 20px; text-align: center; cursor: pointer; color: #888; }
+.file-pick:hover { border-color: #1a1a2e; color: #1a1a2e; }
+.file-pick .name { color: #1a1a2e; font-weight: 500; margin-top: 4px; }
+input[type="file"] { display: none; }
+.settings { padding: 0 12px 12px; }
+.setting { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.setting label { width: 75px; font-size: 12px; color: #666; }
+.setting input[type="range"] { flex: 1; }
+.setting input[type="number"] { width: 70px; padding: 3px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px; }
+.setting select { flex: 1; padding: 3px 6px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px; }
+.setting .val { width: 35px; text-align: right; font-size: 12px; color: #1a1a2e; font-weight: 500; }
+.radios { display: flex; gap: 12px; }
+.radios label { font-size: 12px; display: flex; align-items: center; gap: 3px; cursor: pointer; }
+.actions { padding: 0 12px 12px; }
+#convertBtn { width: 100%; padding: 9px; background: #1a1a2e; color: #fff; border: none; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; }
+#convertBtn:hover { background: #2d2d4e; }
+#convertBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.status { padding: 0 12px 12px; font-size: 12px; display: none; }
+.status.show { display: block; }
+.status.error { color: #f44336; }
+.status.success { color: #4caf50; }
+.status.progress { color: #ff9800; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>ConvertPDF</h1>
+  <div class="status-dot" id="statusDot" title="Checking server..."></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="paste">Paste Code</div>
+  <div class="tab" data-tab="file">Pick File</div>
+</div>
+
+<div class="tab-content active" id="tab-paste">
+  <textarea id="codeInput" placeholder="Paste HTML, JSX, Markdown, SVG, JSON, or CSV here..."></textarea>
+</div>
+
+<div class="tab-content" id="tab-file">
+  <div class="file-pick" id="filePick">
+    Click to pick a file
+    <div class="name" id="fileName"></div>
+  </div>
+  <input type="file" id="fileInput" accept=".html,.htm,.jsx,.tsx,.md,.svg,.json,.csv">
+</div>
+
+<div class="settings">
+  <div class="setting">
+    <label>Type</label>
+    <select id="typeSelect">
+      <option value="">Auto-detect</option>
+      <option value="html">HTML</option>
+      <option value="jsx">JSX</option>
+      <option value="md">Markdown</option>
+      <option value="svg">SVG</option>
+      <option value="json">JSON</option>
+      <option value="csv">CSV</option>
+    </select>
+  </div>
+  <div class="setting">
+    <label>Font Scale</label>
+    <input type="range" id="fontScale" min="0.8" max="1.5" step="0.01" value="1.0">
+    <span class="val" id="fontScaleVal">1.0x</span>
+  </div>
+  <div class="setting">
+    <label>Page Width</label>
+    <input type="number" id="pageWidth" value="1100" min="400" max="2000">
+    <span class="val">px</span>
+  </div>
+  <div class="setting">
+    <label>Mode</label>
+    <div class="radios">
+      <label><input type="radio" name="mode" value="document" checked> Document</label>
+      <label><input type="radio" name="mode" value="slides"> Slides</label>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button id="convertBtn">Convert to PDF</button>
+</div>
+
+<div class="status" id="status"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

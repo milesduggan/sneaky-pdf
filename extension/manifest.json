@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "ConvertPDF",
+  "version": "1.0.1",
+  "description": "Convert files, pages, and Claude artifacts to PDF via local ConvertPDF server",
+  "permissions": ["contextMenus", "activeTab", "scripting", "downloads"],
+  "host_permissions": ["http://localhost:3000/*", "http://localhost:3001/*"],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content-claude.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
