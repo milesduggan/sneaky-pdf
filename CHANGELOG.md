@@ -6,7 +6,7 @@
 
 - Added type badges to the extension panel — each artifact row now shows a colored pill (HTML, JSX, MD, SVG, JSON, CSV, CODE/language) so artifacts are distinguishable at a glance.
 - Smart title fallback in the extension panel — when an artifact has no title or is labeled "Untitled", the panel previews the first 50 characters of its content in italic, and the PDF download filename follows suit.
-- New `code` adapter — syntax-highlighted PDFs for source code files via [highlight.js](https://highlightjs.org/) (GitHub theme). Supported: `.py`, `.ts`, `.js`, `.sql`, `.sh`, `.yml`, `.toml`, `.rs`, `.go`, `.java`, `.c`/`.h`, `.cpp`/`.hpp`, `.cs`, `.rb`, `.php`, `.r`, `.kt`, `.swift`, `.m`, `.txt`.
+- New `code` adapter — syntax-highlighted PDFs for source code files via [highlight.js](https://highlightjs.org/) (GitHub theme). Supported: `.py`, `.ts`, `.js`, `.sql`, `.sh`, `.yml`, `.toml`, `.rs`, `.go`, `.java`, `.c`/`.h`, `.cpp`/`.hpp`, `.cs`, `.rb`, `.php`, `.r`, `.kt`, `.swift`, `.m`.
 - Extension now forwards the language hint to the server when converting code artifacts, enabling correct syntax highlighting for languages Claude names explicitly.
 
 **Code quality**

@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
 
 let sessionDir;
 
@@ -28,7 +27,7 @@ function adaptHtml(content, originalDir) {
   if (originalDir) {
     content = content.replace(
       /(src|href)=["'](?!https?:\/\/|data:|#|\/\/)([^"']+)["']/gi,
-      (match, attr, relPath) => {
+      (_match, attr, relPath) => {
         const absPath = path.resolve(originalDir, relPath).replace(/\\/g, '/');
         return `${attr}="file:///${absPath}"`;
       }
@@ -353,7 +352,7 @@ function detectType(content, filename) {
       '.py': 'python', '.js': 'javascript', '.ts': 'typescript',
       '.sql': 'sql', '.sh': 'bash', '.bash': 'bash',
       '.yml': 'yaml', '.yaml': 'yaml', '.toml': 'toml',
-      '.txt': 'plaintext', '.rs': 'rust', '.go': 'go',
+      '.rs': 'rust', '.go': 'go',
       '.java': 'java', '.c': 'c', '.h': 'c',
       '.cpp': 'cpp', '.hpp': 'cpp', '.cs': 'csharp',
       '.rb': 'ruby', '.php': 'php', '.r': 'r',
